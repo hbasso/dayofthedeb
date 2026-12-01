@@ -1,6 +1,7 @@
 import 'server-only';
 import { asc, eq, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db/client';
+import { retryReadOnce } from '@/lib/db/retry';
 import { guests, invitations } from '@/lib/db/schema';
 import type { Guest, Invitation } from '@/types/domain';
 
@@ -9,30 +10,35 @@ import type { Guest, Invitation } from '@/types/domain';
  *
  * Ordered by family name so the admin table and the CSV export read alphabetically without
  * sorting again, and guests within a household keep the order they were imported in.
+ *
+ * Retried once if it fails to reach the database (see retryReadOnce): it is a plain read, and
+ * every page that searches or lists guests depends on it.
  */
 export async function getAllInvitations(): Promise<Invitation[]> {
   const sortKey = sql`lower(coalesce(${invitations.primaryLastName}, ${invitations.household}))`;
 
-  const rows = await getDb()
-    .select({
-      id: invitations.id,
-      household: invitations.household,
-      primaryLastName: invitations.primaryLastName,
-      contactEmail: invitations.contactEmail,
-      source: invitations.source,
-      guest: {
-        id: guests.id,
-        name: guests.name,
-        altNames: guests.altNames,
-        hasPlusOne: guests.hasPlusOne,
-        attending: guests.attending,
-        plusOneName: guests.plusOneName,
-        respondedAt: guests.respondedAt,
-      },
-    })
-    .from(invitations)
-    .leftJoin(guests, eq(guests.invitationId, invitations.id))
-    .orderBy(sortKey, asc(invitations.household), asc(guests.createdAt), asc(guests.name));
+  const rows = await retryReadOnce(async () =>
+    getDb()
+      .select({
+        id: invitations.id,
+        household: invitations.household,
+        primaryLastName: invitations.primaryLastName,
+        contactEmail: invitations.contactEmail,
+        source: invitations.source,
+        guest: {
+          id: guests.id,
+          name: guests.name,
+          altNames: guests.altNames,
+          hasPlusOne: guests.hasPlusOne,
+          attending: guests.attending,
+          plusOneName: guests.plusOneName,
+          respondedAt: guests.respondedAt,
+        },
+      })
+      .from(invitations)
+      .leftJoin(guests, eq(guests.invitationId, invitations.id))
+      .orderBy(sortKey, asc(invitations.household), asc(guests.createdAt), asc(guests.name)),
+  );
 
   return groupInvitationRows(rows);
 }
