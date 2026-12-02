@@ -7,6 +7,7 @@ import { PartyTally } from '@/components/rsvp/party-tally';
 import { useFocusOnMount } from '@/components/rsvp/use-focus-on-mount';
 import { Button } from '@/components/ui/button';
 import { isLikelyEmail } from '@/lib/email';
+import { plusOneGuestsLabel } from '@/lib/plus-one';
 import {
   initRosterState,
   partyHeadcount,
@@ -52,6 +53,8 @@ export function GuestRoster({ household, backLabel, onBack, onRestart, onSubmitt
   const [emailError, setEmailError] = useState('');
   const emailRef = useRef<HTMLInputElement>(null);
 
+  // A single match skips the results list, so the count shows here too.
+  const plusOnes = plusOneGuestsLabel(household.guests);
   const issues = rosterIssues(household, state);
   const issueByGuest = new Map(issues.map((issue) => [issue.guestId, issue.problem]));
   const issuesRef = useRef(issues);
@@ -131,6 +134,7 @@ export function GuestRoster({ household, backLabel, onBack, onRestart, onSubmitt
         <h2 ref={headingRef} tabIndex={-1} className="font-display text-3xl outline-none">
           {household.household}
         </h2>
+        {plusOnes && <p className="font-semibold">{plusOnes}</p>}
         <p className="text-muted-foreground">Let us know who will be celebrating with us.</p>
       </div>
       {household.guests.length > 1 && (

@@ -45,3 +45,15 @@ export function countedPlusOne(guest: {
 }): string | null {
   return guest.attending === 'yes' ? storedPlusOneName(guest.hasPlusOne, 'yes', guest.plusOneName) : null;
 }
+
+/** How many plus ones a household's guests were offered, one per guest at most. */
+export function plusOneCount(guests: readonly { hasPlusOne: boolean }[]): number {
+  return guests.reduce((count, guest) => count + (guest.hasPlusOne ? 1 : 0), 0);
+}
+
+/** "+1 guest" or "+2 guests" for a search result, or null when nobody in the household has a plus one. */
+export function plusOneGuestsLabel(guests: readonly { hasPlusOne: boolean }[]): string | null {
+  const count = plusOneCount(guests);
+  if (count === 0) return null;
+  return `+${count} ${count === 1 ? 'guest' : 'guests'}`;
+}

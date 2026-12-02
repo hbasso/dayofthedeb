@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countedPlusOne, storedPlusOneName } from '@/lib/plus-one';
+import { countedPlusOne, plusOneCount, plusOneGuestsLabel, storedPlusOneName } from '@/lib/plus-one';
 
 describe('storedPlusOneName', () => {
   it('keeps a trimmed name for an eligible guest who is attending', () => {
@@ -40,5 +40,29 @@ describe('countedPlusOne', () => {
     expect(countedPlusOne({ hasPlusOne: true, attending: 'no', plusOneName: 'Priya' })).toBeNull();
     expect(countedPlusOne({ hasPlusOne: true, attending: null, plusOneName: 'Priya' })).toBeNull();
     expect(countedPlusOne({ hasPlusOne: false, attending: 'yes', plusOneName: 'Priya' })).toBeNull();
+  });
+});
+
+describe('plusOneCount', () => {
+  it('counts one per guest who has a plus one', () => {
+    expect(plusOneCount([{ hasPlusOne: true }, { hasPlusOne: false }, { hasPlusOne: true }])).toBe(2);
+  });
+
+  it('is zero for an empty household', () => {
+    expect(plusOneCount([])).toBe(0);
+  });
+});
+
+describe('plusOneGuestsLabel', () => {
+  it('is null when nobody has a plus one', () => {
+    expect(plusOneGuestsLabel([{ hasPlusOne: false }, { hasPlusOne: false }])).toBeNull();
+  });
+
+  it('says +1 guest for a single plus one', () => {
+    expect(plusOneGuestsLabel([{ hasPlusOne: true }, { hasPlusOne: false }])).toBe('+1 guest');
+  });
+
+  it('says guests for more than one', () => {
+    expect(plusOneGuestsLabel([{ hasPlusOne: true }, { hasPlusOne: true }, { hasPlusOne: true }])).toBe('+3 guests');
   });
 });

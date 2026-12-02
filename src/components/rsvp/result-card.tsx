@@ -1,8 +1,11 @@
 'use client';
 
+import { plusOneGuestsLabel } from '@/lib/plus-one';
 import type { RosterHousehold } from '@/types/rsvp';
 
 export function ResultCard({ household, onSelect }: { household: RosterHousehold; onSelect: (household: RosterHousehold) => void }) {
+  const plusOnes = plusOneGuestsLabel(household.guests);
+
   return (
     <li>
       <button
@@ -12,6 +15,7 @@ export function ResultCard({ household, onSelect }: { household: RosterHousehold
       >
         <span className="block font-display text-xl">{household.household}</span>
         <span className="mt-1 block text-muted-foreground">{household.guests.map((guest) => guest.name).join(', ')}</span>
+        {plusOnes && <span className="mt-1 block font-semibold">{plusOnes}</span>}
       </button>
     </li>
   );
