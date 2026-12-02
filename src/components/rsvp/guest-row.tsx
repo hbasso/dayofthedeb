@@ -35,6 +35,7 @@ export function GuestRow({ guest, answer, issue, dispatch }: GuestRowProps) {
           onPlusOneNameChange={(plusOneName) => dispatch({ type: 'setPlusOneName', guestId: guest.id, plusOneName })}
         />
       )}
+      {guest.hasPlusOne && <p className="text-base font-semibold text-muted-foreground">Has plus one</p>}
     </li>
   );
 }
