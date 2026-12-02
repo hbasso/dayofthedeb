@@ -33,7 +33,7 @@ describe('toGuestListRows', () => {
   it('lists every guest with a readable status', () => {
     const rows = toGuestListRows(INVITATIONS);
     expect(rows).toHaveLength(8);
-    expect(rows[1]).toEqual(['Truman Biggs', 'The Biggs Family', '', 'Awaiting', '', '', 'biggs@example.com', '']);
+    expect(rows[1]).toEqual(['Truman Biggs', 'The Biggs Family', '', 'Awaiting', '', '', 'biggs@example.com', 'Flannery']);
     expect(rows[0]).toEqual([
       'Grant Biggs',
       'The Biggs Family',
@@ -42,7 +42,7 @@ describe('toGuestListRows', () => {
       'Priya Raman',
       '2026-09-10',
       'biggs@example.com',
-      '',
+      'Flannery',
     ]);
   });
 
