@@ -1,3 +1,4 @@
+import type { HostList } from '@/lib/admin/host-lists';
 import { buttonClass } from '@/lib/button-class';
 
 const downloads = [
@@ -17,7 +18,7 @@ const downloads = [
   },
 ];
 
-export function ExportButtons() {
+export function ExportButtons({ hosts }: { hosts: HostList[] }) {
   return (
     <section aria-labelledby="export-heading" className="space-y-3">
       <h2 id="export-heading" className="font-display text-2xl">
@@ -39,6 +40,27 @@ export function ExportButtons() {
           </div>
         ))}
       </div>
+      {hosts.length > 0 && (
+        <div className="space-y-2 pt-2">
+          <h3 className="text-lg font-semibold">Each host&apos;s list</h3>
+          <p className="text-sm text-muted-foreground">
+            Just the households that host invited, with the same columns as the full guest list, email addresses
+            included.
+          </p>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {hosts.map((host) => (
+              <a
+                key={host.slug}
+                href={`/api/export?host=${host.slug}`}
+                download
+                className={buttonClass({ variant: 'outline', className: 'h-11 w-full px-4 text-base' })}
+              >
+                {host.source} ({host.households} {host.households === 1 ? 'household' : 'households'})
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }

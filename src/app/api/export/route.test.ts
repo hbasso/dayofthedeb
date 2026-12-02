@@ -77,6 +77,29 @@ describe('GET /api/export', () => {
     expect(body).toContain('biggs@example.com');
   });
 
+  it("downloads one host's list with host=", async () => {
+    const response = await request('/api/export?host=flannery', await adminCookie());
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-disposition')).toContain('day-of-the-deb-flannery-guest-list-');
+    const body = await response.text();
+    expect(body.split(/\r?\n/)[0]).toBe('Name,Household,Primary Last Name,Status,Plus One,Responded,Contact Email,Source');
+    expect(body).toContain('Truman Biggs,The Biggs Family');
+    expect(body).toContain('Bill Hunter,Bill & Traci Hunter');
+    expect(body).not.toContain('Sue Musgrove');
+    expect(body).not.toContain('Daniel Reyes');
+  });
+
+  it('matches a host name with spaces and capitals', async () => {
+    const body = await (await request('/api/export?host=German%20Club', await adminCookie())).text();
+    expect(body).toContain('Sue Musgrove');
+    expect(body).not.toContain('Grant Biggs');
+  });
+
+  it.each([['nobody'], [''], ['---']])('answers 404 for host=%s', async (host) => {
+    const response = await request(`/api/export?host=${host}`, await adminCookie());
+    expect(response.status).toBe(404);
+  });
+
   it('answers 503 when the guest list cannot be loaded', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     mocks.getInvitations.mockRejectedValue(new Error('database down'));

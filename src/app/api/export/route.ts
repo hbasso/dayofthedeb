@@ -7,6 +7,7 @@ import {
   toHeadcountRows,
   UTF8_BOM,
 } from '@/lib/admin/export-csv';
+import { hostSlug, invitationsForHost } from '@/lib/admin/host-lists';
 import { todayInEventTimeZone } from '@/lib/dates';
 import { getInvitations } from '@/lib/guest-list';
 import { ADMIN_SESSION_COOKIE, isAdminSealValid } from '@/lib/session';
@@ -18,19 +19,26 @@ export async function GET(request: NextRequest): Promise<Response> {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  const scope = request.nextUrl.searchParams.get('scope') === 'all' ? 'guest-list' : 'headcount';
+  // A host's own list is the full guest list cut down to the households that host invited.
+  const hostParam = request.nextUrl.searchParams.get('host');
+  const host = hostParam === null ? null : hostSlug(hostParam);
+  if (host === '') return new Response('Unknown host list', { status: 404 });
+  const scope = host !== null || request.nextUrl.searchParams.get('scope') === 'all' ? 'guest-list' : 'headcount';
 
   try {
-    const invitations = await getInvitations();
+    const everyone = await getInvitations();
+    const invitations = host === null ? everyone : invitationsForHost(everyone, host);
+    if (host !== null && invitations.length === 0) return new Response('Unknown host list', { status: 404 });
     const csv =
       scope === 'guest-list'
         ? toCsv(GUEST_LIST_COLUMNS, toGuestListRows(invitations))
         : toCsv(HEADCOUNT_COLUMNS, toHeadcountRows(invitations));
+    const name = host === null ? scope : `${host}-${scope}`;
 
     return new Response(UTF8_BOM + csv, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',
-        'Content-Disposition': `attachment; filename="day-of-the-deb-${scope}-${todayInEventTimeZone()}.csv"`,
+        'Content-Disposition': `attachment; filename="day-of-the-deb-${name}-${todayInEventTimeZone()}.csv"`,
         'Cache-Control': 'no-store',
       },
     });
