@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { INVITATIONS } from '@/lib/admin/fixtures';
 import { toGuestRows, type GuestRow } from '@/lib/admin/guest-rows';
-import { DEFAULT_SORT, firstDirection, nextSort, sortGuestRows } from '@/lib/admin/sort-rows';
+import { DEFAULT_SORT, firstDirection, lastNameSortKey, nextSort, sortGuestRows } from '@/lib/admin/sort-rows';
 
 const rows = toGuestRows(INVITATIONS);
 const names = (list: GuestRow[]) => list.map((row) => row.name);
@@ -82,5 +82,47 @@ describe('nextSort', () => {
     expect(nextSort(DEFAULT_SORT, 'name')).toEqual({ column: 'name', direction: 'asc' });
     expect(nextSort({ column: 'name', direction: 'asc' }, 'responded')).toEqual(DEFAULT_SORT);
     expect(firstDirection('household')).toBe('asc');
+  });
+});
+
+describe('lastNameSortKey', () => {
+  it('puts the last name first', () => {
+    expect(lastNameSortKey('Grant Biggs')).toBe('Biggs Grant');
+    expect(lastNameSortKey('Ralph E. Lehr')).toBe('Lehr Ralph E.');
+  });
+
+  it('leaves suffixes out of the last name', () => {
+    expect(lastNameSortKey('Andrew Lewis III')).toBe('Lewis Andrew III');
+    expect(lastNameSortKey('Alex Pruitt, Jr.')).toBe('Pruitt Alex Jr.');
+    expect(lastNameSortKey('Jason Soto Sr.')).toBe('Soto Jason Sr.');
+  });
+
+  it('keeps surname particles with the last name', () => {
+    expect(lastNameSortKey('Tori Van Epps')).toBe('Van Epps Tori');
+  });
+
+  it('handles a single name and stray spaces', () => {
+    expect(lastNameSortKey('  Cher ')).toBe('Cher');
+    expect(lastNameSortKey('Sue   Musgrove')).toBe('Musgrove Sue');
+  });
+});
+
+describe('sorting by last name', () => {
+  it('orders guests by surname, then first name', () => {
+    const sorted = names(sortGuestRows(rows, { column: 'lastName', direction: 'asc' }));
+    expect(sorted).toEqual([
+      'Grant Biggs',
+      'Mario Biggs',
+      'Truman Biggs',
+      'Bill Hunter',
+      'Emma Musgrove',
+      'Sue Musgrove',
+      'Daniel Reyes',
+      'Sofía Reyes',
+    ]);
+  });
+
+  it('starts A to Z from the header', () => {
+    expect(nextSort(DEFAULT_SORT, 'lastName')).toEqual({ column: 'lastName', direction: 'asc' });
   });
 });
