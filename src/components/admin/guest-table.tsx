@@ -21,7 +21,8 @@ import {
 import { formatEventDate } from '@/lib/dates';
 
 const COLUMNS: { label: string; column: SortColumn }[] = [
-  { label: 'Name', column: 'name' },
+  // The header files guests under their last name; the phone picker's "Name, A to Z" stays first name.
+  { label: 'Name', column: 'lastName' },
   { label: 'Household', column: 'household' },
   { label: 'Status', column: 'status' },
   { label: 'Plus-one', column: 'plusOne' },
@@ -93,7 +94,8 @@ export function GuestTable({ rows, households }: { rows: GuestRow[]; households:
           <thead className="border-b border-border bg-muted text-sm">
             <tr>
               {COLUMNS.map(({ label, column }, index) => {
-                const active = sort.column === column;
+                const active =
+                  sort.column === column || (column === 'lastName' && sort.column === 'name');
                 return (
                   <th
                     key={column}
