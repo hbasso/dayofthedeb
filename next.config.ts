@@ -3,10 +3,12 @@ import type { NextConfig } from 'next';
 const nextConfig: NextConfig = {
   cacheComponents: true,
   images: {
-    // Next 16 only honours qualities listed here, and silently falls back to 75 otherwise, so
-    // the hero's quality={65} needs 65 present to take effect. No remotePatterns: every image
-    // on the site is a local static import now.
-    qualities: [65, 75],
+    // Vercel's Hobby plan includes 5,000 image transformations a month, and this site spent
+    // three quarters of that by mid-cycle twice in December. Every image here is a local static
+    // import, already WebP and already cut to the largest size it is shown at (see the comments in
+    // src/config), so they are served as files from /_next/static instead of being re-encoded per
+    // width by the optimizer. Re-export a source at its display size before adding it.
+    unoptimized: true,
   },
   cacheLife: {
     /**
