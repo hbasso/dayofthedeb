@@ -18,7 +18,7 @@ export function IllustratedMap() {
             threshold becomes a scroll and never fires a click, and the tap that stops a fling is
             swallowed too, so only a deliberate tap opens it. */}
         <a
-          href={venueMap.src.src}
+          href={venueMap.fullSize.src}
           target="_blank"
           rel="noopener noreferrer"
           className="block rounded-xl ring-offset-2 ring-offset-background focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-hidden"
